@@ -286,7 +286,7 @@ function renderHours(root) {
     if (!rows.length) return window.alert("Alle ausgewählten Touren sind bereits erfasst. Es wurden keine Duplikate gespeichert.");
     state.shifts.push(...rows);
     if (!persist()) { state.shifts.splice(-rows.length); return; }
-    renderHours(root);
+    root.replaceChildren(); renderHours(root);
     window.alert("Gespeichert: " + rows.length + " Einträge." + (duplicates.length ? " Übersprungen: " + duplicates.length + " doppelte Einträge." : ""));
   });
 
@@ -389,7 +389,7 @@ function renderDrivers(root) {
     const driver = { id: crypto.randomUUID(), number: no, name: value, active: true };
     state.drivers.push(driver);
     if (!persist()) state.drivers.pop();
-    else renderDrivers(root);
+    else root.replaceChildren(); renderDrivers(root);
   });
   root.append(form, sectionTitle("Fahrerliste"));
   const wrap = document.createElement("div"); wrap.className = "table-wrap";
@@ -417,14 +417,14 @@ function renderDrivers(root) {
         if(!newNo||!newName)return;
         if(state.drivers.some(x=>x.id!==driver.id&&(x.number.toLowerCase()===newNo.toLowerCase()||x.name.toLowerCase()===newName.toLowerCase()))){window.alert("Personalnummer oder Fahrername ist bereits vorhanden.");return;}
         const previous={...driver}; Object.assign(driver,{number:newNo,name:newName,active:active.input.value==="true"});
-        if(!persist())Object.assign(driver,previous);else renderDrivers(root);
+        if(!persist())Object.assign(driver,previous);else root.replaceChildren(); renderDrivers(root);
       });
       cell.append(editForm);editRow.append(cell);row.after(editRow);
     });
     const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "ra-button ra-button-secondary"; toggle.textContent = driver.active === false ? "Aktivieren" : "Deaktivieren";
     toggle.addEventListener("click",()=>{
       const previous=driver.active;driver.active=driver.active===false;
-      if(!persist())driver.active=previous;else renderDrivers(root);
+      if(!persist())driver.active=previous;else root.replaceChildren(); renderDrivers(root);
     });
     actions.append(edit,toggle);row.append(actions);body.append(row);
   });
@@ -444,7 +444,7 @@ function renderTours(root) {
     if (!no || !Number.isFinite(value) || value < 0 || value > 24) return;
     if (state.tours.some(x => x.number.toLowerCase() === no.toLowerCase())) return window.alert("Diese Tourennummer ist bereits vorhanden.");
     const tour = { id: crypto.randomUUID(), number: no, hours: value, active: true };
-    state.tours.push(tour); if (!persist()) state.tours.pop(); else renderTours(root);
+    state.tours.push(tour); if (!persist()) state.tours.pop(); else root.replaceChildren(); renderTours(root);
   });
   root.append(form, sectionTitle("Tourenliste"));
   const wrap=document.createElement("div");wrap.className="table-wrap";
@@ -470,7 +470,7 @@ function renderTours(root) {
         if(!newNo||!Number.isFinite(newHours)||newHours<0||newHours>24)return;
         if(state.tours.some(x=>x.id!==tour.id&&x.number.toLowerCase()===newNo.toLowerCase())){window.alert("Diese Tourennummer ist bereits vorhanden.");return;}
         const previous={...tour};Object.assign(tour,{number:newNo,hours:newHours,active:active.input.value==="true"});
-        if(!persist())Object.assign(tour,previous);else renderTours(root);
+        if(!persist())Object.assign(tour,previous);else root.replaceChildren(); renderTours(root);
       });
       cell.append(editForm);editRow.append(cell);row.after(editRow);
     });
