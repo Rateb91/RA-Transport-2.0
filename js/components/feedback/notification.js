@@ -1,0 +1,1 @@
+export function showNotification(message,type="info",duration=3500){const el=document.createElement("div");el.className="ra-notification ra-notification-"+type;el.setAttribute("role","status");el.textContent=message;document.body.append(el);window.setTimeout(()=>el.remove(),duration);return el;}
