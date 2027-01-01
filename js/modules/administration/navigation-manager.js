@@ -13,7 +13,7 @@ const defaults = [
   { id: "billing", name: "Abrechnung", parent: null },
   { id: "special-trips", name: "Sonderfahrten", parent: "billing" },
   { id: "zipmend", name: "Zipmend", parent: "billing" },
-  { id: "finance", name: "Finanzen", parent: "billing" },
+  { id: "finance", name: "Finanzen", parent: null },
   { id: "tour-prices", name: "Tourpreise", parent: "finance" },
   { id: "extras-deductions", name: "Zuschläge & Abzüge", parent: "finance" },
   { id: "monthly-settlement", name: "Monatsabrechnung", parent: "finance" },
