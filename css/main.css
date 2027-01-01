@@ -19,3 +19,19 @@
 .report-total{margin:18px 0;padding:14px 16px;border-radius:8px;background:#f2f5f3;color:var(--green);font-weight:700}
 .form-error{color:#a33232!important;font-weight:600}
 @media(max-width:650px){.simple-entry-form,.report-filter{grid-template-columns:1fr}}
+
+/* Navigation structure manager */
+.nav-manager{max-width:980px}
+.nav-manager-form{display:grid;grid-template-columns:1.2fr 1fr 1.2fr auto;gap:14px;align-items:end;margin:18px 0}
+.nav-manager-form .ra-form-field{margin:0}
+.nav-manager-form [hidden]{display:none}
+.nav-manager-status{min-height:22px;color:var(--green);font-size:13px}
+.nav-tree{padding:18px;border:1px solid var(--line);border-radius:8px;background:#fbfcfb}
+.nav-tree-list{list-style:none;margin:0;padding-left:22px;border-left:1px solid #dce4df}
+.nav-tree-list[style*="--tree-level: 0"]{padding-left:0;border-left:0}
+.nav-tree-item{margin:7px 0}
+.nav-tree-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:white}
+.nav-tree-line span{font-weight:600;color:var(--green)}
+.nav-tree-line small{color:var(--muted);font-size:11px}
+@media(max-width:850px){.nav-manager-form{grid-template-columns:1fr 1fr}.nav-manager-form .ra-button{grid-column:1/-1}}
+@media(max-width:560px){.nav-manager-form{grid-template-columns:1fr}.nav-manager-form .ra-button{grid-column:auto}}
