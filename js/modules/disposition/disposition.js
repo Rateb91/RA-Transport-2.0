@@ -6,10 +6,12 @@ const tabs = [
   ["hours", "Arbeitszeiten"],
   ["tours", "Tourenliste"],
   ["drivers", "Fahrer"],
-  ["report", "Monatsbericht"],\n  ["tour-pharmacies", "Touren & Apotheken"]
+  ["report", "Monatsbericht"],
+  ["tour-pharmacies", "Touren & Apotheken"]
 ];
 
-export function renderDisposition(root, selectedTab = "hours") {\n  if (tabs.some(([id]) => id === selectedTab)) activeTab = selectedTab;
+export function renderDisposition(root, selectedTab = "hours") {
+  if (tabs.some(([id]) => id === selectedTab)) activeTab = selectedTab;
   const heading = document.createElement("div");
   heading.className = "page-intro";
   const title = document.createElement("h1");
@@ -38,7 +40,8 @@ export function renderDisposition(root, selectedTab = "hours") {\n  if (tabs.som
     if (activeTab === "hours") renderHours(panel);
     if (activeTab === "tours") renderTours(panel);
     if (activeTab === "drivers") renderDrivers(panel);
-    if (activeTab === "report") renderReport(panel);\n    if (activeTab === "tour-pharmacies") { panel.append(sectionTitle("Touren & Apotheken")); const note=document.createElement("p"); note.className="module-placeholder"; note.textContent="Dieser Bereich wird im nächsten Ausbauschritt übernommen."; panel.append(note); }
+    if (activeTab === "report") renderReport(panel);
+    if (activeTab === "tour-pharmacies") { panel.append(sectionTitle("Touren & Apotheken")); const note=document.createElement("p"); note.className="module-placeholder"; note.textContent="Dieser Bereich wird im nächsten Ausbauschritt übernommen."; panel.append(note); }
   };
 
   root.append(heading, nav, panel);
