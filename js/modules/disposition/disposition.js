@@ -2,6 +2,22 @@ import { createDataTable } from "../../components/ui/data-table.js";
 
 const STORAGE_KEY = "ra-transport-2-demo-disposition-v1";
 const state = loadState();
+const PHARMACY_BASE = {
+  "92113": [["Bertrandis-Apotheke","Hochstraße 54, 45657 Recklinghausen"],["Apoland Apotheke","Lange Straße 54, 44579 Castrop-Rauxel"],["Flora Apotheke","Lange Straße 85, 44579 Castrop-Rauxel"],["Ickerner Markt Apotheke","Ickerner Straße 54, 44581 Castrop-Rauxel"],["Burg Apotheke Henrichenburg","Freiheitstraße 17, 44581 Castrop-Rauxel"],["Kristall Apotheke","Lambertstraße 2, 44581 Castrop-Rauxel"],["Glückauf Apotheke","Wittener Straße 60, 45711 Datteln"],["Apotheke im centr-o-med","Heibeckstraße 30, 45711 Datteln"],["Bären-Apotheke am Markt","Neumarkt 3, 45711 Datteln"],["Barbara-Apotheke","Ludwigstraße 13, 45739 Oer-Erkenschwick"],["Bären Apotheke","Schaumburgstraße 4a, 45657 Recklinghausen"],["Lambertus Apotheke","Lembecker Straße 3, 45721 Haltern am See"],["Finken Apotheke OHG","Finkenstraße 61–63, 45772 Marl"],["Finken Apotheke im Klinikpark OHG","Lipper Weg 9, 45770 Marl"],["Finken Apotheke an der Bergstraße OHG","Bergstraße 167, 45770 Marl"],["Stern Apotheke im Kaufland","Marler Stern 57, 45768 Marl"],["Finken Apotheke am Marien-Hospital OHG","Hervester Straße 55, 45768 Marl"],["ABC-Apotheke","Langenbochumer Straße 202, 45701 Herten"],["Glückauf Apotheke","Langenbochumer Straße 190, 45701 Herten"],["Bären Apotheke","Theodor-Heuss-Straße 2, 45699 Herten"]],
+  "92121": [["Anno-Apotheke","Frankfurter Straße 703, 51107 Köln"],["Avicenna-Apotheke","Rösrather Straße 2, 51107 Köln"],["Königsforst-Apotheke","Rösrather Straße 663, 51107 Köln"],["Apotheke Rath-Heumar","Rösrather Straße 588, 51107 Köln"],["Apotheke 1Plus","Frankfurter Straße 589, 51145 Köln"],["Zollturm Apotheke","Schmittgasse 37, 51143 Köln"],["Alte Apotheke","Heidestraße 5, 51147 Köln"],["Pius Apotheke","Hauptstraße 198, 53842 Troisdorf"],["Elefanten Apotheke","Freiheitsstraße 2, 53842 Troisdorf"],["Vitalis Apotheke","Spicher Straße 101, 53844 Troisdorf"],["LINDA - Apotheke am oberen Stadttor","Kölner Str. 62 A, 53840 Troisdorf"],["Ursula Apotheke","Kölner Straße 3, 53840 Troisdorf"],["Valentin Apotheke","Burgstraße 6, 53757 Sankt Augustin"],["Apotheke zur alten Post","Hauptstraße 51, 51503 Rösrath"]],
+  "H594": [["Westfalen Apotheke","Riemker Straße 13, 44809 Bochum"],["Apotheke im Kaufland","Ottostraße 40, 44867 Bochum"],["Gertrudis Apotheke","Alter Markt 1, 44866 Bochum"],["Glückauf-Apotheke","Wattenscheider Hellweg 94, 44869 Bochum"],["Mark Apotheke","Karl-Friedrich-Straße 123, 44795 Bochum"],["Apotheke im Uni-Center","Querenburger Höhe 123, 44801 Bochum"],["Kompass Apotheke","Frielinghausstraße 8, 44803 Bochum"],["farma-plus Apotheke Glückauf","Herner Straße 349, 44807 Bochum"]]
+};
+const PHARMACY_STORAGE_KEY = "ra-transport-2-demo-pharmacy-overrides";
+function loadPharmacyOverrides() {
+  try { const value = JSON.parse(localStorage.getItem(PHARMACY_STORAGE_KEY) || "[]"); return Array.isArray(value) ? value : []; }
+  catch { return []; }
+}
+let pharmacyOverrides = loadPharmacyOverrides();
+function savePharmacyOverrides() {
+  try { localStorage.setItem(PHARMACY_STORAGE_KEY, JSON.stringify(pharmacyOverrides)); return true; }
+  catch { window.alert("Die Apothekenänderung konnte lokal nicht gespeichert werden."); return false; }
+}
+
 let activeTab = "hours";
 
 const tabs = [
@@ -394,24 +410,123 @@ function renderReport(root) {
 
 function renderTourPharmacies(root) {
   root.append(sectionTitle("Touren & Apotheken"));
-  const intro = document.createElement("p");
-  intro.className = "module-placeholder";
-  intro.textContent = "Die bestehenden Tourenseiten und die Apothekenverwaltung werden als eigener Migrationsschritt übernommen. Die bisherigen Tourenlinks bleiben bis dahin unverändert.";
-  root.append(intro);
-  const links = [
-    ["Rezepttour 92121", "https://rateb91.github.io/tour-92121/"],
-    ["Rezepttour 92113", "https://rateb91.github.io/tour-92121/tour-92113/"],
-    ["Tour H594 – Samstag", "https://rateb91.github.io/tour-92121/tour-h594/"]
+  const tourLinks = [
+    { id: "92121", label: "Rezepttour 92121", url: "https://rateb91.github.io/tour-92121/" },
+    { id: "92113", label: "Rezepttour 92113", url: "https://rateb91.github.io/tour-92121/tour-92113/" },
+    { id: "H594", label: "Tour H594 – Samstag", url: "https://rateb91.github.io/tour-92121/tour-h594/" }
   ];
-  const list = document.createElement("div");
-  list.className = "tour-link-list";
-  links.forEach(([label, url]) => {
-    const link = document.createElement("a");
-    link.href = url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = label + " öffnen";
-    list.append(link);
+  const cards = document.createElement("div");
+  cards.className = "pharmacy-tour-cards";
+  tourLinks.forEach(tour => {
+    const card = document.createElement("article");
+    card.className = "pharmacy-tour-card";
+    const title = document.createElement("h3"); title.textContent = tour.label;
+    const link = document.createElement("a"); link.href = tour.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Tourseite öffnen";
+    const count = document.createElement("p"); count.className = "muted";
+    count.textContent = (PHARMACY_BASE[tour.id]?.length || 0) + " Apotheken in der übernommenen Ausgangsliste";
+    card.append(title, count, link); cards.append(card);
   });
-  root.append(list);
+  root.append(cards, sectionTitle("Apothekenverwaltung"));
+  const layout = document.createElement("div"); layout.className = "pharmacy-admin-layout";
+  const left = document.createElement("div"); left.className = "pharmacy-admin-left";
+  const right = document.createElement("div"); right.className = "pharmacy-admin-right";
+  const tourTitle = document.createElement("h3"); tourTitle.textContent = "Tour auswählen";
+  const tourButtons = document.createElement("div"); tourButtons.className = "pharmacy-tour-choices";
+  let selectedTour = "92121";
+  const search = document.createElement("input"); search.type = "search"; search.className = "ra-input"; search.placeholder = "Apothekenname, Nummer oder Adresse suchen";
+  search.setAttribute("aria-label", "Apotheke suchen");
+  const addButton = document.createElement("button"); addButton.type = "button"; addButton.className = "ra-button ra-button-primary"; addButton.textContent = "+ Neue Apotheke hinzufügen";
+  const form = document.createElement("form"); form.className = "pharmacy-edit-form"; form.hidden = true;
+  const number = makeField("Position / Apothekennummer", "pharmacy-number", "number", true, { min: 1, max: 999, step: 1 });
+  const name = makeField("Name der Apotheke", "pharmacy-name");
+  const address = makeField("Adresse", "pharmacy-address");
+  const save = document.createElement("button"); save.type = "submit"; save.className = "ra-button ra-button-primary"; save.textContent = "Apotheke speichern";
+  const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "ra-button ra-button-secondary"; cancel.textContent = "Abbrechen";
+  form.append(number.wrap, name.wrap, address.wrap, save, cancel);
+  const status = document.createElement("p"); status.className = "muted"; status.setAttribute("aria-live", "polite");
+  const list = document.createElement("div"); list.className = "pharmacy-list";
+  let editingKey = "";
+
+  const baseItems = tour => (PHARMACY_BASE[tour] || []).map((item, index) => ({ number: index + 1, name: item[0], address: item[1], key: "base:" + tour + ":" + (index + 1), isBase: true }));
+  const itemsForTour = () => {
+    const base = baseItems(selectedTour);
+    const overrides = pharmacyOverrides.filter(x => x.tour === selectedTour);
+    const map = new Map(overrides.map(x => [Number(x.number), x]));
+    const max = Math.max(base.length, ...overrides.map(x => Number(x.number)), 0);
+    const items = [];
+    for (let n = 1; n <= max; n++) {
+      const item = map.get(n) || base.find(x => x.number === n);
+      if (item) items.push({ ...item, number: n, key: item.id || item.key, isBase: !item.id });
+    }
+    return items;
+  };
+  const closeForm = () => { editingKey = ""; form.reset(); form.hidden = true; addButton.hidden = false; save.textContent = "Apotheke speichern"; };
+  const renderList = () => {
+    list.replaceChildren();
+    const term = search.value.trim().toLocaleLowerCase("de");
+    const items = itemsForTour().filter(item => !term || String(item.number).includes(term) || item.name.toLocaleLowerCase("de").includes(term) || item.address.toLocaleLowerCase("de").includes(term));
+    if (!items.length) { const empty = document.createElement("p"); empty.className = "module-placeholder"; empty.textContent = "Keine passende Apotheke gefunden."; list.append(empty); return; }
+    items.forEach(item => {
+      const card = document.createElement("details"); card.className = "pharmacy-list-item";
+      const summary = document.createElement("summary");
+      const heading = document.createElement("strong"); heading.textContent = String(item.number).padStart(2, "0") + " · " + item.name;
+      const hint = document.createElement("span"); hint.textContent = "Details"; summary.append(heading, hint);
+      const body = document.createElement("div"); body.className = "pharmacy-list-details";
+      const addr = document.createElement("p"); addr.textContent = item.address;
+      const actions = document.createElement("div"); actions.className = "pharmacy-actions";
+      const edit = document.createElement("button"); edit.type = "button"; edit.className = "ra-button ra-button-secondary"; edit.textContent = "Bearbeiten";
+      edit.addEventListener("click", () => {
+        editingKey = item.key; number.input.value = String(item.number); name.input.value = item.name; address.input.value = item.address;
+        form.hidden = false; addButton.hidden = true; save.textContent = "Änderungen speichern"; status.textContent = "Bearbeitung: Apotheke " + item.number;
+        form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      actions.append(edit);
+      if (!item.isBase) {
+        const remove = document.createElement("button"); remove.type = "button"; remove.className = "ra-button ra-button-danger"; remove.textContent = "Löschen";
+        remove.addEventListener("click", () => {
+          if (!window.confirm("Apotheke " + item.number + " aus Tour " + selectedTour + " löschen?")) return;
+          const previous = pharmacyOverrides; pharmacyOverrides = pharmacyOverrides.filter(x => x.id !== item.id);
+          if (!savePharmacyOverrides()) pharmacyOverrides = previous;
+          else { status.textContent = "Apotheke gelöscht."; renderList(); }
+        });
+        actions.append(remove);
+      }
+      body.append(addr, actions); card.append(summary, body); list.append(card);
+    });
+  };
+  tourLinks.forEach(tour => {
+    const button = document.createElement("button"); button.type = "button"; button.className = "pharmacy-tour-choice"; button.textContent = tour.label;
+    button.setAttribute("aria-pressed", String(tour.id === selectedTour));
+    button.addEventListener("click", () => { selectedTour = tour.id; closeForm(); [...tourButtons.children].forEach((x, i) => x.setAttribute("aria-pressed", String(tourLinks[i].id === selectedTour))); renderList(); });
+    tourButtons.append(button);
+  });
+  addButton.addEventListener("click", () => {
+    editingKey = ""; form.reset(); number.input.value = String(itemsForTour().reduce((max, x) => Math.max(max, x.number), 0) + 1);
+    form.hidden = false; addButton.hidden = true; save.textContent = "Apotheke hinzufügen"; status.textContent = "Neue Apotheke für Tour " + selectedTour;
+  });
+  cancel.addEventListener("click", () => { closeForm(); status.textContent = ""; });
+  search.addEventListener("input", renderList);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const targetNumber = Number(number.input.value), pharmacyName = name.input.value.trim(), pharmacyAddress = address.input.value.trim();
+    if (!Number.isInteger(targetNumber) || targetNumber < 1 || targetNumber > 999 || !pharmacyName || !pharmacyAddress) return;
+    const previous = pharmacyOverrides;
+    if (editingKey && editingKey.startsWith("base:")) {
+      const [, tour, rawNumber] = editingKey.split(":");
+      const baseNumber = Number(rawNumber);
+      pharmacyOverrides = [...pharmacyOverrides.filter(x => !(x.tour === tour && Number(x.number) === baseNumber)), { id: crypto.randomUUID(), tour, number: baseNumber, name: pharmacyName, address: pharmacyAddress }];
+    } else if (editingKey) {
+      pharmacyOverrides = pharmacyOverrides.map(x => x.id === editingKey ? { ...x, number: targetNumber, name: pharmacyName, address: pharmacyAddress } : x);
+    } else {
+      const collision = itemsForTour().some(x => x.number === targetNumber);
+      if (collision) { status.textContent = "Diese Position ist bereits belegt. Bitte eine freie Position wählen."; return; }
+      pharmacyOverrides = [...pharmacyOverrides, { id: crypto.randomUUID(), tour: selectedTour, number: targetNumber, name: pharmacyName, address: pharmacyAddress }];
+    }
+    if (!savePharmacyOverrides()) { pharmacyOverrides = previous; return; }
+    closeForm(); status.textContent = "Apothekendaten lokal gespeichert."; renderList();
+  });
+  left.append(tourTitle, tourButtons, addButton, form);
+  right.append(search, status, list);
+  layout.append(left, right); root.append(layout);
+  renderList();
 }
