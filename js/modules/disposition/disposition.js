@@ -291,14 +291,82 @@ function renderHours(root) {
   });
 
   root.append(form, sectionTitle("Erfasste Arbeitszeiten"));
-  const rows = [...state.shifts].sort((a, b) => b.date.localeCompare(a.date)).map(x => ({
-    date: x.date, driver: state.drivers.find(d => d.id === x.driverId)?.name || "Unbekannt",
-    tour: x.tour, hours: formatHours(x.hours), notes: x.notes || ""
-  }));
-  root.append(createTable([
-    { key: "date", label: "Datum" }, { key: "driver", label: "Fahrer" },
-    { key: "tour", label: "Tour" }, { key: "hours", label: "Stunden" }, { key: "notes", label: "Notizen" }
-  ], rows, "Noch keine Arbeitszeiten erfasst."));
+  renderShiftRecords(root);
+}
+
+function renderShiftRecords(root) {
+  const wrap = document.createElement("div");
+  wrap.className = "table-wrap";
+  const table = document.createElement("table");
+  const head = document.createElement("thead");
+  const header = document.createElement("tr");
+  ["Datum", "Fahrer", "Tour", "Stunden", "Notizen", "Aktionen"].forEach(label => {
+    const th = document.createElement("th"); th.textContent = label; header.append(th);
+  });
+  head.append(header);
+  const body = document.createElement("tbody");
+  const sorted = [...state.shifts].sort((a, b) => b.date.localeCompare(a.date) || a.tour.localeCompare(b.tour, "de", { numeric: true }));
+  if (!sorted.length) {
+    const row = document.createElement("tr"), cell = document.createElement("td");
+    cell.colSpan = 6; cell.className = "empty"; cell.textContent = "Noch keine Arbeitszeiten erfasst.";
+    row.append(cell); body.append(row);
+  }
+  sorted.forEach(entry => {
+    const row = document.createElement("tr");
+    const values = [
+      entry.date,
+      state.drivers.find(x => x.id === entry.driverId)?.name || "Unbekannt",
+      entry.tour, formatHours(entry.hours), entry.notes || ""
+    ];
+    values.forEach(value => { const td = document.createElement("td"); td.textContent = value; row.append(td); });
+    const actions = document.createElement("td");
+    actions.className = "table-actions";
+    const edit = document.createElement("button");
+    edit.type = "button"; edit.className = "ra-button ra-button-secondary"; edit.textContent = "Bearbeiten";
+    edit.addEventListener("click", () => {
+      const existing = body.querySelector("[data-edit-row]");
+      if (existing) existing.remove();
+      const editRow = document.createElement("tr"); editRow.dataset.editRow = entry.id;
+      const cell = document.createElement("td"); cell.colSpan = 6;
+      const editForm = document.createElement("form"); editForm.className = "shift-edit-form";
+      const date = makeField("Datum", "date", "date"); date.input.value = entry.date;
+      const driver = makeField("Fahrer", "driver", "text", true, { select: state.drivers.map(x => ({ value: x.id, label: x.name })) });
+      driver.input.value = entry.driverId;
+      const tour = makeField("Tour / Fahrt", "tour"); tour.input.value = entry.tour;
+      const hours = makeField("Stunden", "hours", "number", true, { min: 0, max: 24, step: 0.25 }); hours.input.value = String(entry.hours);
+      const notes = makeField("Notizen", "notes", "text", false); notes.input.value = entry.notes || "";
+      const save = document.createElement("button"); save.type = "submit"; save.className = "ra-button ra-button-primary"; save.textContent = "Änderungen speichern";
+      const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "ra-button ra-button-secondary"; cancel.textContent = "Abbrechen";
+      cancel.addEventListener("click", () => editRow.remove());
+      editForm.append(date.wrap, driver.wrap, tour.wrap, hours.wrap, notes.wrap, save, cancel);
+      editForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const value = Number(hours.input.value), newTour = tour.input.value.trim();
+        if (!date.input.value || !driver.input.value || !newTour || !Number.isFinite(value) || value < 0 || value > 24) {
+          window.alert("Bitte alle Pflichtfelder und die Stunden prüfen."); return;
+        }
+        const duplicate = state.shifts.some(x => x.id !== entry.id && x.driverId === driver.input.value && x.date === date.input.value && x.tour.toLowerCase() === newTour.toLowerCase());
+        if (duplicate) { window.alert("Für diesen Fahrer ist diese Tour an diesem Tag bereits erfasst."); return; }
+        const previous = { ...entry };
+        Object.assign(entry, { date: date.input.value, driverId: driver.input.value, tour: newTour, hours: value, notes: notes.input.value.trim() });
+        if (!persist()) Object.assign(entry, previous);
+        else renderHours(root);
+      });
+      cell.append(editForm); editRow.append(cell); row.after(editRow);
+    });
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.className = "ra-button ra-button-danger"; remove.textContent = "Löschen";
+    remove.addEventListener("click", () => {
+      if (!window.confirm("Arbeitszeiteintrag " + entry.date + " / " + entry.tour + " wirklich löschen?")) return;
+      const index = state.shifts.findIndex(x => x.id === entry.id);
+      if (index < 0) return;
+      const [deleted] = state.shifts.splice(index, 1);
+      if (!persist()) state.shifts.splice(index, 0, deleted);
+      else renderHours(root);
+    });
+    actions.append(edit, remove); row.append(actions); body.append(row);
+  });
+  table.append(head, body); wrap.append(table); root.append(wrap);
 }
 
 function renderDrivers(root) {
