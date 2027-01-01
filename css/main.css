@@ -79,3 +79,26 @@
 .shift-form>.ra-form-field{max-width:600px}
 .shift-form>.ra-button-primary{justify-self:start;min-width:190px}
 @media(max-width:650px){.date-entry{grid-template-columns:1fr auto}.special-ride-row{max-width:none}.module-tabs{overflow-x:auto;flex-wrap:nowrap}.module-tab{white-space:nowrap}}
+
+
+/* Touren & Apotheken */
+.pharmacy-tour-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 26px}
+.pharmacy-tour-card{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff)}
+.pharmacy-tour-card h3{margin:0 0 8px;color:var(--green)}
+.pharmacy-tour-card p{margin:0 0 12px}
+.pharmacy-tour-card a{color:var(--green);font-weight:700}
+.pharmacy-admin-layout{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.6fr);gap:18px;align-items:start}
+.pharmacy-admin-left,.pharmacy-admin-right{display:grid;gap:12px;min-width:0}
+.pharmacy-tour-choices{display:grid;gap:8px}
+.pharmacy-tour-choice{padding:12px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);color:var(--ink);font:inherit;cursor:pointer}
+.pharmacy-tour-choice[aria-pressed=true]{border-color:var(--green);background:#06332e12;color:var(--green);font-weight:700}
+.pharmacy-edit-form{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:9px;background:var(--card,#fff)}
+.pharmacy-edit-form[hidden]{display:none}
+.pharmacy-list{display:grid;gap:8px}
+.pharmacy-list-item{border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);overflow:hidden}
+.pharmacy-list-item summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;cursor:pointer;list-style:none}
+.pharmacy-list-item summary span{color:var(--muted);font-size:12px}
+.pharmacy-list-details{padding:0 13px 13px}
+.pharmacy-list-details p{margin:4px 0 12px}
+.pharmacy-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:760px){.pharmacy-tour-cards{grid-template-columns:1fr}.pharmacy-admin-layout{grid-template-columns:1fr}}
