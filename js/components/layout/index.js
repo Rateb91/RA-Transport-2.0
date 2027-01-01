@@ -4,6 +4,7 @@ import { renderDashboard } from "../../modules/dashboard/dashboard.js";
 import { renderDisposition } from "../../modules/disposition/disposition.js";
 import { renderFleet } from "../../modules/fleet/fleet.js";
 import { renderBilling } from "../../modules/billing/billing.js";
+import { renderFinance } from "../../modules/finance/finance.js";
 import { renderNavigationManager } from "../../modules/administration/navigation-manager.js";
 
 const titles = {
@@ -52,6 +53,10 @@ export function renderApp() {
     }
     if (active === "billing") {
       renderBilling(content, activeChild === "zipmend" ? "zipmend" : "special-trips");
+      return;
+    }
+    if (active === "finance") {
+      renderFinance(content, activeChild || "tour-prices");
       return;
     }
     if (active === "administration") {
