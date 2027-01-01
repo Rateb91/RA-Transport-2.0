@@ -377,25 +377,59 @@ function renderDrivers(root) {
   const name = makeField("Fahrername", "name");
   form.append(number.wrap, name.wrap);
   const submit = document.createElement("button");
-  submit.type = "submit";
-  submit.className = "ra-button ra-button-primary";
-  submit.textContent = "Fahrer hinzufügen";
+  submit.type = "submit"; submit.className = "ra-button ra-button-primary"; submit.textContent = "Fahrer hinzufügen";
   form.append(submit);
   form.addEventListener("submit", event => {
     event.preventDefault();
     const no = number.input.value.trim(), value = name.input.value.trim();
     if (!no || !value) return;
     if (state.drivers.some(x => x.number.toLowerCase() === no.toLowerCase() || x.name.toLowerCase() === value.toLowerCase())) {
-      window.alert("Personalnummer oder Fahrername ist bereits vorhanden.");
-      return;
+      window.alert("Personalnummer oder Fahrername ist bereits vorhanden."); return;
     }
-    state.drivers.push({ id: crypto.randomUUID(), number: no, name: value });
+    const driver = { id: crypto.randomUUID(), number: no, name: value, active: true };
+    state.drivers.push(driver);
     if (!persist()) state.drivers.pop();
     else renderDrivers(root);
   });
-  root.append(form, sectionTitle("Fahrerliste"), createTable([
-    { key: "number", label: "Personalnummer" }, { key: "name", label: "Fahrername" }
-  ], [...state.drivers].sort((a, b) => a.name.localeCompare(b.name, "de")), "Noch keine Fahrer angelegt."));
+  root.append(form, sectionTitle("Fahrerliste"));
+  const wrap = document.createElement("div"); wrap.className = "table-wrap";
+  const table = document.createElement("table"), head = document.createElement("thead"), hr = document.createElement("tr"), body = document.createElement("tbody");
+  ["Personalnummer", "Fahrername", "Status", "Aktionen"].forEach(label => { const th = document.createElement("th"); th.textContent = label; hr.append(th); });
+  head.append(hr);
+  [...state.drivers].sort((a,b)=>a.name.localeCompare(b.name,"de")).forEach(driver => {
+    const row = document.createElement("tr");
+    [driver.number, driver.name, driver.active === false ? "Inaktiv" : "Aktiv"].forEach(value => { const td = document.createElement("td"); td.textContent = value; row.append(td); });
+    const actions = document.createElement("td"); actions.className = "table-actions";
+    const edit = document.createElement("button"); edit.type = "button"; edit.className = "ra-button ra-button-secondary"; edit.textContent = "Bearbeiten";
+    edit.addEventListener("click", () => {
+      const old = body.querySelector("[data-driver-edit]"); if (old) old.remove();
+      const editRow = document.createElement("tr"); editRow.dataset.driverEdit = driver.id;
+      const cell = document.createElement("td"); cell.colSpan = 4;
+      const editForm = document.createElement("form"); editForm.className = "shift-edit-form";
+      const no = makeField("Personalnummer", "number"); no.input.value = driver.number;
+      const fullName = makeField("Fahrername", "name"); fullName.input.value = driver.name;
+      const active = makeField("Status", "active", "text", true, { select: [{value:"true",label:"Aktiv"},{value:"false",label:"Inaktiv"}] }); active.input.value = String(driver.active !== false);
+      const save = document.createElement("button"); save.type = "submit"; save.className = "ra-button ra-button-primary"; save.textContent = "Speichern";
+      const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "ra-button ra-button-secondary"; cancel.textContent = "Abbrechen"; cancel.addEventListener("click",()=>editRow.remove());
+      editForm.append(no.wrap,fullName.wrap,active.wrap,save,cancel);
+      editForm.addEventListener("submit",event=>{
+        event.preventDefault(); const newNo=no.input.value.trim(),newName=fullName.input.value.trim();
+        if(!newNo||!newName)return;
+        if(state.drivers.some(x=>x.id!==driver.id&&(x.number.toLowerCase()===newNo.toLowerCase()||x.name.toLowerCase()===newName.toLowerCase()))){window.alert("Personalnummer oder Fahrername ist bereits vorhanden.");return;}
+        const previous={...driver}; Object.assign(driver,{number:newNo,name:newName,active:active.input.value==="true"});
+        if(!persist())Object.assign(driver,previous);else renderDrivers(root);
+      });
+      cell.append(editForm);editRow.append(cell);row.after(editRow);
+    });
+    const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "ra-button ra-button-secondary"; toggle.textContent = driver.active === false ? "Aktivieren" : "Deaktivieren";
+    toggle.addEventListener("click",()=>{
+      const previous=driver.active;driver.active=driver.active===false;
+      if(!persist())driver.active=previous;else renderDrivers(root);
+    });
+    actions.append(edit,toggle);row.append(actions);body.append(row);
+  });
+  if(!state.drivers.length){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=4;cell.className="empty";cell.textContent="Noch keine Fahrer angelegt.";row.append(cell);body.append(row);}
+  table.append(head,body);wrap.append(table);root.append(wrap);
 }
 
 function renderTours(root) {
