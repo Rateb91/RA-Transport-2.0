@@ -1,0 +1,1 @@
+export function createCard({title,value="—",description=""}){const el=document.createElement("article");el.className="dashboard-card";const h=document.createElement("h2");h.textContent=title;const v=document.createElement("strong");v.textContent=value;const p=document.createElement("p");p.textContent=description;el.append(h,v,p);return el;}
