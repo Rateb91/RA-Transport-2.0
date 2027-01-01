@@ -518,9 +518,14 @@ function renderTourPharmacies(root) {
     } else if (editingKey) {
       pharmacyOverrides = pharmacyOverrides.map(x => x.id === editingKey ? { ...x, number: targetNumber, name: pharmacyName, address: pharmacyAddress } : x);
     } else {
-      const collision = itemsForTour().some(x => x.number === targetNumber);
-      if (collision) { status.textContent = "Diese Position ist bereits belegt. Bitte eine freie Position wählen."; return; }
-      pharmacyOverrides = [...pharmacyOverrides, { id: crypto.randomUUID(), tour: selectedTour, number: targetNumber, name: pharmacyName, address: pharmacyAddress }];
+      const existing = itemsForTour();
+      if (targetNumber > existing.length + 1) { status.textContent = "Bitte eine Position zwischen 1 und " + (existing.length + 1) + " wählen."; return; }
+      const shifted = existing.filter(x => x.number >= targetNumber).sort((a, b) => b.number - a.number);
+      const next = pharmacyOverrides.filter(x => x.tour !== selectedTour);
+      pharmacyOverrides.filter(x => x.tour === selectedTour && x.number < targetNumber).forEach(x => next.push(x));
+      shifted.forEach(item => next.push({ id: crypto.randomUUID(), tour: selectedTour, number: item.number + 1, name: item.name, address: item.address }));
+      next.push({ id: crypto.randomUUID(), tour: selectedTour, number: targetNumber, name: pharmacyName, address: pharmacyAddress });
+      pharmacyOverrides = next;
     }
     if (!savePharmacyOverrides()) { pharmacyOverrides = previous; return; }
     closeForm(); status.textContent = "Apothekendaten lokal gespeichert."; renderList();
