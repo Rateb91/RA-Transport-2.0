@@ -182,7 +182,7 @@ function renderHours(root) {
   addDate.addEventListener("click", () => addDateRow());
   datesBlock.append(datesLabel, dateRows, addDate);
 
-  const driverOptions = [{ value: "", label: "Fahrer auswählen" }, ...state.drivers.map(x => ({ value: x.id, label: x.name }))];
+  const driverOptions = [{ value: "", label: "Fahrer auswählen" }, ...state.drivers.filter(x => x.active !== false).map(x => ({ value: x.id, label: x.name }))];
   const driver = makeField("Fahrer", "driver", "text", true, { select: driverOptions });
   const tourTitle = document.createElement("h3");
   tourTitle.textContent = "Touren auswählen";
@@ -196,7 +196,7 @@ function renderHours(root) {
     .reduce((sum, check) => sum + Number(tourList.querySelector(`[data-tour-hours="${check.dataset.tourCheck}"]`)?.value || 0), 0);
   const updateTotal = () => { selectedTotal.textContent = "Gesamt: " + formatHours(selectedHours()) + " Std."; };
 
-  if (!state.tours.length) {
+  const activeTours = state.tours.filter(x => x.active !== false);\n  if (!activeTours.length) {
     const empty = document.createElement("p");
     empty.className = "module-placeholder";
     empty.textContent = "Bitte zuerst Touren in der Tourenliste anlegen.";
