@@ -460,7 +460,7 @@ function renderTourPharmacies(root) {
     }
     return items;
   };
-  const closeForm = () => { editingKey = ""; form.reset(); form.hidden = true; addButton.hidden = false; save.textContent = "Apotheke speichern"; };
+  const closeForm = () => { editingKey = ""; form.reset(); number.input.disabled = false; form.hidden = true; addButton.hidden = false; save.textContent = "Apotheke speichern"; };
   const renderList = () => {
     list.replaceChildren();
     const term = search.value.trim().toLocaleLowerCase("de");
@@ -476,7 +476,7 @@ function renderTourPharmacies(root) {
       const actions = document.createElement("div"); actions.className = "pharmacy-actions";
       const edit = document.createElement("button"); edit.type = "button"; edit.className = "ra-button ra-button-secondary"; edit.textContent = "Bearbeiten";
       edit.addEventListener("click", () => {
-        editingKey = item.key; number.input.value = String(item.number); name.input.value = item.name; address.input.value = item.address;
+        editingKey = item.key; number.input.value = String(item.number); number.input.disabled = true; name.input.value = item.name; address.input.value = item.address;
         form.hidden = false; addButton.hidden = true; save.textContent = "Änderungen speichern"; status.textContent = "Bearbeitung: Apotheke " + item.number;
         form.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
@@ -507,7 +507,7 @@ function renderTourPharmacies(root) {
     tourButtons.append(button);
   });
   addButton.addEventListener("click", () => {
-    editingKey = ""; form.reset(); number.input.value = String(itemsForTour().reduce((max, x) => Math.max(max, x.number), 0) + 1);
+    editingKey = ""; form.reset(); number.input.disabled = false; number.input.value = String(itemsForTour().reduce((max, x) => Math.max(max, x.number), 0) + 1);
     form.hidden = false; addButton.hidden = true; save.textContent = "Apotheke hinzufügen"; status.textContent = "Neue Apotheke für Tour " + selectedTour;
   });
   cancel.addEventListener("click", () => { closeForm(); status.textContent = ""; });
@@ -522,7 +522,7 @@ function renderTourPharmacies(root) {
       const baseNumber = Number(rawNumber);
       pharmacyOverrides = [...pharmacyOverrides.filter(x => !(x.tour === tour && Number(x.number) === baseNumber)), { id: crypto.randomUUID(), tour, number: baseNumber, name: pharmacyName, address: pharmacyAddress }];
     } else if (editingKey) {
-      pharmacyOverrides = pharmacyOverrides.map(x => x.id === editingKey ? { ...x, number: targetNumber, name: pharmacyName, address: pharmacyAddress } : x);
+      pharmacyOverrides = pharmacyOverrides.map(x => x.id === editingKey ? { ...x, name: pharmacyName, address: pharmacyAddress } : x);
     } else {
       const existing = itemsForTour();
       if (targetNumber > existing.length + 1) { status.textContent = "Bitte eine Position zwischen 1 und " + (existing.length + 1) + " wählen."; return; }
