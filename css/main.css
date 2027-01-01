@@ -54,3 +54,28 @@
 .ra-button-secondary:hover{border-color:var(--gold);background:#fbf8f1}
 @media(max-width:900px){.dashboard-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.dashboard-shortcuts{grid-template-columns:1fr}}
+
+
+/* Disposition workflow refinements */
+.ra-form-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--ink);font-size:13px;font-weight:600}
+.ra-input,.ra-select{width:100%;min-width:0;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:inherit}
+.ra-input:focus,.ra-select:focus{outline:2px solid #b9a77955;border-color:var(--gold)}
+.ra-button{min-height:40px;padding:9px 14px;border:1px solid transparent;border-radius:7px;font:inherit;font-weight:600;cursor:pointer}
+.ra-button-primary{background:var(--green);color:#fff}
+.ra-button-secondary{background:#f4f6f5;color:var(--green);border-color:var(--line)}
+.ra-button-danger{background:#fff3f1;color:#a33232;border-color:#efd3ce}
+.shift-form{grid-template-columns:1fr;align-items:stretch}
+.shift-form h3{margin:8px 0 0;color:var(--green);font-size:15px}
+.date-entries{display:grid;gap:8px;margin:10px 0}
+.date-entry{display:grid;grid-template-columns:minmax(0,260px) auto;gap:8px;align-items:center}
+.tour-checklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.tour-check-card{padding:13px;border:1px solid var(--line);border-radius:8px;background:#fbfcfb}
+.tour-check-line{display:flex;align-items:center;gap:9px;margin-bottom:10px;color:var(--green)}
+.tour-check-line input{width:17px;height:17px;accent-color:var(--green)}
+.tour-check-card .ra-form-field{font-size:12px}
+.special-ride-list{display:grid;gap:8px;margin:10px 0}
+.special-ride-row{display:flex;align-items:end;gap:10px;max-width:420px}
+.special-ride-row .ra-form-field{flex:1}
+.shift-form>.ra-form-field{max-width:600px}
+.shift-form>.ra-button-primary{justify-self:start;min-width:190px}
+@media(max-width:650px){.date-entry{grid-template-columns:1fr auto}.special-ride-row{max-width:none}.module-tabs{overflow-x:auto;flex-wrap:nowrap}.module-tab{white-space:nowrap}}
