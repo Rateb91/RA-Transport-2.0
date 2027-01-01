@@ -1,0 +1,1 @@
+export function createHeader(){const el=document.createElement("header");el.className="app-header";el.innerHTML='<div class="header-brand"><strong>RA TRANSPORT <span>2.0</span></strong><small>TOUREN- UND FAHRTZEITENVERWALTUNG</small></div><div class="header-status">Demo-Modus</div>';return el;}
