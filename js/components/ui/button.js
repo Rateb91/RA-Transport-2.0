@@ -1,0 +1,1 @@
+export function createButton({label,variant="primary",onClick,type="button"}={}){const b=document.createElement("button");b.type=type;b.className="ra-button ra-button-"+variant;b.textContent=label??"";if(onClick)b.addEventListener("click",onClick);return b;}
