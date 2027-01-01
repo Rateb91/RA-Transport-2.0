@@ -196,7 +196,8 @@ function renderHours(root) {
     .reduce((sum, check) => sum + Number(tourList.querySelector(`[data-tour-hours="${check.dataset.tourCheck}"]`)?.value || 0), 0);
   const updateTotal = () => { selectedTotal.textContent = "Gesamt: " + formatHours(selectedHours()) + " Std."; };
 
-  const activeTours = state.tours.filter(x => x.active !== false);\n  if (!activeTours.length) {
+  const activeTours = state.tours.filter(x => x.active !== false);
+  if (!activeTours.length) {
     const empty = document.createElement("p");
     empty.className = "module-placeholder";
     empty.textContent = "Bitte zuerst Touren in der Tourenliste anlegen.";
