@@ -434,28 +434,52 @@ function renderDrivers(root) {
 
 function renderTours(root) {
   root.append(sectionTitle("Tour hinzufügen"));
-  const form = document.createElement("form");
-  form.className = "simple-entry-form";
+  const form = document.createElement("form"); form.className = "simple-entry-form";
   const number = makeField("Tourennummer", "number");
   const hours = makeField("Reguläre Stunden", "hours", "number", true, { min: 0, max: 24, step: 0.25 });
   form.append(number.wrap, hours.wrap);
-  const submit = document.createElement("button");
-  submit.type = "submit";
-  submit.className = "ra-button ra-button-primary";
-  submit.textContent = "Tour hinzufügen";
-  form.append(submit);
+  const submit = document.createElement("button"); submit.type = "submit"; submit.className = "ra-button ra-button-primary"; submit.textContent = "Tour hinzufügen"; form.append(submit);
   form.addEventListener("submit", event => {
-    event.preventDefault();
-    const no = number.input.value.trim(), value = Number(hours.input.value);
+    event.preventDefault(); const no = number.input.value.trim(), value = Number(hours.input.value);
     if (!no || !Number.isFinite(value) || value < 0 || value > 24) return;
     if (state.tours.some(x => x.number.toLowerCase() === no.toLowerCase())) return window.alert("Diese Tourennummer ist bereits vorhanden.");
-    state.tours.push({ id: crypto.randomUUID(), number: no, hours: value });
-    if (!persist()) state.tours.pop();
-    else renderTours(root);
+    const tour = { id: crypto.randomUUID(), number: no, hours: value, active: true };
+    state.tours.push(tour); if (!persist()) state.tours.pop(); else renderTours(root);
   });
-  root.append(form, sectionTitle("Tourenliste"), createTable([
-    { key: "number", label: "Tourennummer" }, { key: "hours", label: "Reguläre Stunden" }
-  ], [...state.tours].sort((a, b) => a.number.localeCompare(b.number, "de", { numeric: true })), "Noch keine Touren angelegt."));
+  root.append(form, sectionTitle("Tourenliste"));
+  const wrap=document.createElement("div");wrap.className="table-wrap";
+  const table=document.createElement("table"),head=document.createElement("thead"),hr=document.createElement("tr"),body=document.createElement("tbody");
+  ["Tourennummer","Reguläre Stunden","Status","Aktionen"].forEach(label=>{const th=document.createElement("th");th.textContent=label;hr.append(th)});head.append(hr);
+  [...state.tours].sort((a,b)=>a.number.localeCompare(b.number,"de",{numeric:true})).forEach(tour=>{
+    const row=document.createElement("tr");
+    [tour.number,formatHours(tour.hours),tour.active===false?"Inaktiv":"Aktiv"].forEach(value=>{const td=document.createElement("td");td.textContent=value;row.append(td)});
+    const actions=document.createElement("td");actions.className="table-actions";
+    const edit=document.createElement("button");edit.type="button";edit.className="ra-button ra-button-secondary";edit.textContent="Bearbeiten";
+    edit.addEventListener("click",()=>{
+      const old=body.querySelector("[data-tour-edit]");if(old)old.remove();
+      const editRow=document.createElement("tr");editRow.dataset.tourEdit=tour.id;const cell=document.createElement("td");cell.colSpan=4;
+      const editForm=document.createElement("form");editForm.className="shift-edit-form";
+      const no=makeField("Tourennummer","number");no.input.value=tour.number;
+      const duration=makeField("Reguläre Stunden","hours","number",true,{min:0,max:24,step:.25});duration.input.value=String(tour.hours);
+      const active=makeField("Status","active","text",true,{select:[{value:"true",label:"Aktiv"},{value:"false",label:"Inaktiv"}]});active.input.value=String(tour.active!==false);
+      const save=document.createElement("button");save.type="submit";save.className="ra-button ra-button-primary";save.textContent="Speichern";
+      const cancel=document.createElement("button");cancel.type="button";cancel.className="ra-button ra-button-secondary";cancel.textContent="Abbrechen";cancel.addEventListener("click",()=>editRow.remove());
+      editForm.append(no.wrap,duration.wrap,active.wrap,save,cancel);
+      editForm.addEventListener("submit",event=>{
+        event.preventDefault();const newNo=no.input.value.trim(),newHours=Number(duration.input.value);
+        if(!newNo||!Number.isFinite(newHours)||newHours<0||newHours>24)return;
+        if(state.tours.some(x=>x.id!==tour.id&&x.number.toLowerCase()===newNo.toLowerCase())){window.alert("Diese Tourennummer ist bereits vorhanden.");return;}
+        const previous={...tour};Object.assign(tour,{number:newNo,hours:newHours,active:active.input.value==="true"});
+        if(!persist())Object.assign(tour,previous);else renderTours(root);
+      });
+      cell.append(editForm);editRow.append(cell);row.after(editRow);
+    });
+    const toggle=document.createElement("button");toggle.type="button";toggle.className="ra-button ra-button-secondary";toggle.textContent=tour.active===false?"Aktivieren":"Deaktivieren";
+    toggle.addEventListener("click",()=>{const previous=tour.active;tour.active=tour.active===false;if(!persist())tour.active=previous;else renderTours(root)});
+    actions.append(edit,toggle);row.append(actions);body.append(row);
+  });
+  if(!state.tours.length){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=4;cell.className="empty";cell.textContent="Noch keine Touren angelegt.";row.append(cell);body.append(row);}
+  table.append(head,body);wrap.append(table);root.append(wrap);
 }
 
 function renderReport(root) {
