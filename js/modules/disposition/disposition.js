@@ -484,54 +484,55 @@ function renderTours(root) {
 
 function renderReport(root) {
   root.append(sectionTitle("Monatsbericht"));
-  const form = document.createElement("form");
-  form.className = "report-filter";
-  const now = new Date();
-  const from = makeField("Von", "from", "date");
-  const to = makeField("Bis", "to", "date");
-  from.input.value = localDate(new Date(now.getFullYear(), now.getMonth(), 1));
-  to.input.value = localDate(now);
-  const driver = makeField("Fahrer", "driver", "text", true, {
-    select: [{ value: "all", label: "Alle Fahrer" }, ...state.drivers.map(x => ({ value: x.id, label: x.name }))]
+  const form=document.createElement("form");form.className="report-filter";
+  const now=new Date(),from=makeField("Von","from","date"),to=makeField("Bis","to","date");
+  from.input.value=localDate(new Date(now.getFullYear(),now.getMonth(),1));to.input.value=localDate(now);
+  const driver=makeField("Fahrer","driver","text",true,{select:[{value:"all",label:"Alle Fahrer"},...state.drivers.map(x=>({value:x.id,label:x.name}))]});
+  form.append(from.wrap,to.wrap,driver.wrap);
+  const submit=document.createElement("button");submit.type="submit";submit.className="ra-button ra-button-primary";submit.textContent="Bericht anzeigen";form.append(submit);
+  const result=document.createElement("div");
+  let reportRows=[];
+  const exportButton=document.createElement("button");exportButton.type="button";exportButton.className="ra-button ra-button-secondary";exportButton.textContent="CSV exportieren";exportButton.hidden=true;
+  exportButton.addEventListener("click",()=>{
+    if(!reportRows.length)return;
+    const columns=["Datum","Fahrer","Personalnummer","Tour","Stunden","Notizen"];
+    const lines=[columns,...reportRows.map(x=>[x.date,x.driver,x.driverNumber,x.tour,x.hours,x.notes])];
+    const csv="\uFEFF"+lines.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
+    const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    const link=document.createElement("a");link.href=url;link.download="RA-Transport-Monatsbericht-"+from.input.value+"-"+to.input.value+".csv";
+    document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
   });
-  form.append(from.wrap, to.wrap, driver.wrap);
-  const submit = document.createElement("button");
-  submit.type = "submit";
-  submit.className = "ra-button ra-button-primary";
-  submit.textContent = "Bericht anzeigen";
-  form.append(submit);
-  const result = document.createElement("div");
-  const calculate = () => {
-    result.replaceChildren();
-    if (from.input.value > to.input.value) {
-      const error = document.createElement("p");
-      error.className = "form-error";
-      error.textContent = "Das Startdatum muss vor dem Enddatum liegen.";
-      result.append(error);
-      return;
+  const calculate=()=>{
+    result.replaceChildren();reportRows=[];
+    if(!from.input.value||!to.input.value||from.input.value>to.input.value){
+      const error=document.createElement("p");error.className="form-error";error.textContent="Bitte einen gültigen Zeitraum auswählen. Das Startdatum muss vor dem Enddatum liegen.";result.append(error);exportButton.hidden=true;return;
     }
-    const selected = state.shifts.filter(x => x.date >= from.input.value && x.date <= to.input.value && (driver.input.value === "all" || x.driverId === driver.input.value));
-    const totals = new Map();
-    selected.forEach(x => {
-      const item = totals.get(x.driverId) || { shifts: 0, hours: 0 };
-      item.shifts += 1; item.hours += Number(x.hours); totals.set(x.driverId, item);
-    });
-    const rows = [...totals.entries()].map(([id, value]) => ({
-      driver: state.drivers.find(x => x.id === id)?.name || "Unbekannt",
-      shifts: value.shifts, hours: formatHours(value.hours)
-    })).sort((a, b) => a.driver.localeCompare(b.driver, "de"));
-    const total = selected.reduce((sum, x) => sum + Number(x.hours), 0);
-    const summary = document.createElement("p");
-    summary.className = "report-total";
-    summary.textContent = "Gesamtstunden: " + formatHours(total) + " | Einträge: " + selected.length;
-    result.append(summary, createTable([
-      { key: "driver", label: "Fahrer" }, { key: "shifts", label: "Einträge" }, { key: "hours", label: "Stunden gesamt" }
-    ], rows, "Keine Arbeitszeiten in diesem Zeitraum."));
+    const selected=state.shifts.filter(x=>x.date>=from.input.value&&x.date<=to.input.value&&(driver.input.value==="all"||x.driverId===driver.input.value));
+    reportRows=selected.map(x=>({
+      date:x.date,driver:state.drivers.find(d=>d.id===x.driverId)?.name||"Unbekannt",
+      driverNumber:state.drivers.find(d=>d.id===x.driverId)?.number||"",
+      tour:x.tour,hours:formatHours(x.hours),notes:x.notes||""
+    })).sort((a,b)=>a.date.localeCompare(b.date)||a.driver.localeCompare(b.driver,"de")||a.tour.localeCompare(b.tour,"de",{numeric:true}));
+    const total=selected.reduce((sum,x)=>sum+Number(x.hours),0);
+    const summary=document.createElement("p");summary.className="report-total";
+    summary.textContent="Gesamtstunden: "+formatHours(total)+" | Einträge: "+selected.length+" | Zeitraum: "+from.input.value+" bis "+to.input.value;
+    result.append(summary,sectionTitle("Zusammenfassung nach Fahrer"));
+    const driverTotals=new Map();
+    selected.forEach(x=>{const key=x.driverId;const item=driverTotals.get(key)||{count:0,hours:0};item.count++;item.hours+=Number(x.hours);driverTotals.set(key,item)});
+    const driverRows=[...driverTotals.entries()].map(([id,v])=>({driver:state.drivers.find(x=>x.id===id)?.name||"Unbekannt",count:v.count,hours:formatHours(v.hours)})).sort((a,b)=>a.driver.localeCompare(b.driver,"de"));
+    result.append(createTable([{key:"driver",label:"Fahrer"},{key:"count",label:"Einträge"},{key:"hours",label:"Stunden gesamt"}],driverRows,"Keine Arbeitszeiten in diesem Zeitraum."));
+    result.append(sectionTitle("Aufschlüsselung nach Tour"));
+    const tourTotals=new Map();
+    selected.forEach(x=>{const key=x.driverId+"|"+x.tour;const item=tourTotals.get(key)||{driver:x.driverId,tour:x.tour,count:0,hours:0};item.count++;item.hours+=Number(x.hours);tourTotals.set(key,item)});
+    const tourRows=[...tourTotals.values()].map(x=>({driver:state.drivers.find(d=>d.id===x.driver)?.name||"Unbekannt",tour:x.tour,count:x.count,hours:formatHours(x.hours)})).sort((a,b)=>a.driver.localeCompare(b.driver,"de")||a.tour.localeCompare(b.tour,"de",{numeric:true}));
+    result.append(createTable([{key:"driver",label:"Fahrer"},{key:"tour",label:"Tour"},{key:"count",label:"Einträge"},{key:"hours",label:"Stunden"}],tourRows,"Keine Toureneinträge vorhanden."));
+    result.append(sectionTitle("Einzelbuchungen"));
+    result.append(createTable([{key:"date",label:"Datum"},{key:"driver",label:"Fahrer"},{key:"tour",label:"Tour"},{key:"hours",label:"Stunden"},{key:"notes",label:"Notizen"}],reportRows,"Keine Einzelbuchungen vorhanden."));
+    exportButton.hidden=!reportRows.length;
   };
-  form.addEventListener("submit", event => { event.preventDefault(); calculate(); });
-  driver.input.addEventListener("change", calculate);
-  root.append(form, result);
-  calculate();
+  form.addEventListener("submit",event=>{event.preventDefault();calculate()});
+  driver.input.addEventListener("change",calculate);from.input.addEventListener("change",calculate);to.input.addEventListener("change",calculate);
+  root.append(form,exportButton,result);calculate();
 }
 
 function renderTourPharmacies(root) {
