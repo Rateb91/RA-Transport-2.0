@@ -3,6 +3,7 @@ import { createSidebar } from "./sidebar.js";
 import { renderDashboard } from "../../modules/dashboard/dashboard.js";
 import { renderDisposition } from "../../modules/disposition/disposition.js";
 import { renderFleet } from "../../modules/fleet/fleet.js";
+import { renderBilling } from "../../modules/billing/billing.js";
 import { renderNavigationManager } from "../../modules/administration/navigation-manager.js";
 
 const titles = {
@@ -47,6 +48,10 @@ export function renderApp() {
     }
     if (active === "fleet") {
       renderFleet(content, activeChild === "workshop" ? "workshop" : "vehicles");
+      return;
+    }
+    if (active === "billing") {
+      renderBilling(content, activeChild === "zipmend" ? "zipmend" : "special-trips");
       return;
     }
     if (active === "administration") {
