@@ -485,9 +485,15 @@ function renderTourPharmacies(root) {
         const remove = document.createElement("button"); remove.type = "button"; remove.className = "ra-button ra-button-danger"; remove.textContent = "Löschen";
         remove.addEventListener("click", () => {
           if (!window.confirm("Apotheke " + item.number + " aus Tour " + selectedTour + " löschen?")) return;
-          const previous = pharmacyOverrides; pharmacyOverrides = pharmacyOverrides.filter(x => x.id !== item.id);
+          const previous = pharmacyOverrides;
+          const remaining = itemsForTour().filter(x => x.number !== item.number);
+          const before = pharmacyOverrides.filter(x => x.tour !== selectedTour || Number(x.number) < item.number);
+          const shifted = remaining.filter(x => x.number >= item.number).map(x => ({
+            id: crypto.randomUUID(), tour: selectedTour, number: x.number - 1, name: x.name, address: x.address
+          }));
+          pharmacyOverrides = [...before, ...shifted];
           if (!savePharmacyOverrides()) pharmacyOverrides = previous;
-          else { status.textContent = "Apotheke gelöscht."; renderList(); }
+          else { status.textContent = "Apotheke gelöscht; die nachfolgenden Positionen wurden neu nummeriert."; renderList(); }
         });
         actions.append(remove);
       }
