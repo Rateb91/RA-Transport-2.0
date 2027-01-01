@@ -35,3 +35,10 @@
 .nav-tree-line small{color:var(--muted);font-size:11px}
 @media(max-width:850px){.nav-manager-form{grid-template-columns:1fr 1fr}.nav-manager-form .ra-button{grid-column:1/-1}}
 @media(max-width:560px){.nav-manager-form{grid-template-columns:1fr}.nav-manager-form .ra-button{grid-column:auto}}
+
+.navigation-group{width:100%}
+.navigation-chevron{float:right;color:var(--gold-light);font-size:20px;line-height:16px}
+.navigation-subitems{display:none;padding:2px 0 8px 14px}
+.navigation-subitems.expanded{display:block}
+.navigation-subitem{display:block;width:100%;padding:9px 12px;border:0;border-left:2px solid #ffffff30;background:transparent;color:#cbd8d2;text-align:left;font-size:12px;cursor:pointer}
+.navigation-subitem:hover{color:white;background:#ffffff12;border-left-color:var(--gold-light)}
