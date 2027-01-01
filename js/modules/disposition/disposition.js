@@ -71,17 +71,46 @@ export function renderDisposition(root, selectedTab = "hours") {
   draw();
 }
 
+function createDemoState() {
+  const today = localDate();
+  const yesterdayDate = new Date();
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+  const yesterday = localDate(yesterdayDate);
+  const drivers = [
+    { id: "demo-driver-1", name: "Demo-Fahrer 1", number: "DEMO-001", active: true },
+    { id: "demo-driver-2", name: "Demo-Fahrer 2", number: "DEMO-002", active: true }
+  ];
+  const tours = [
+    { id: "demo-tour-92113", number: "92113", hours: 7.5, active: true },
+    { id: "demo-tour-92121", number: "92121", hours: 8, active: true },
+    { id: "demo-tour-H594", number: "H594", hours: 6, active: true }
+  ];
+  const shifts = [
+    { id: "demo-shift-1", date: yesterday, driverId: drivers[0].id, tour: "92113", hours: 7.5, notes: "Beispieldatensatz – keine Echtdaten" },
+    { id: "demo-shift-2", date: yesterday, driverId: drivers[1].id, tour: "92121", hours: 8, notes: "Beispieldatensatz – keine Echtdaten" },
+    { id: "demo-shift-3", date: today, driverId: drivers[0].id, tour: "H594", hours: 6, notes: "Beispieldatensatz – keine Echtdaten" }
+  ];
+  return { shifts, drivers, tours };
+}
+
 function loadState() {
-  const empty = { shifts: [], drivers: [], tours: [] };
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (!saved || typeof saved !== "object") return empty;
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw === null) {
+      const demo = createDemoState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(demo));
+      return demo;
+    }
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== "object") return createDemoState();
     return {
       shifts: Array.isArray(saved.shifts) ? saved.shifts : [],
       drivers: Array.isArray(saved.drivers) ? saved.drivers : [],
       tours: Array.isArray(saved.tours) ? saved.tours : []
     };
-  } catch { return empty; }
+  } catch {
+    return createDemoState();
+  }
 }
 
 function persist() {
