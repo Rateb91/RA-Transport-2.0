@@ -15,7 +15,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -d '' files < <(find js -type f -name '*.js' -print0)
+          mapfile -d '' files < <(find js assets/js -type f -name '*.js' -print0)
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No JavaScript files found."
             exit 1
